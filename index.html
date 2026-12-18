@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>AQMilan — Бусты Brawl Stars</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  body { background: var(--tg-theme-bg-color, #0a0e27); color: var(--tg-theme-text-color, #fff); overflow-x: hidden; min-height: 100vh; }
+  body::before { content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at 20% 30%, rgba(255,200,0,0.15) 0%, transparent 50%), radial-gradient(circle at 80% 70%, rgba(138,43,226,0.2) 0%, transparent 50%), radial-gradient(circle at 50% 50%, rgba(0,200,255,0.1) 0%, transparent 60%); z-index: -1; animation: bgPulse 8s ease-in-out infinite; }
+  @keyframes bgPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.7; } }
+  header { padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; backdrop-filter: blur(10px); background: rgba(10,14,39,0.7); position: sticky; top: 0; z-index: 100; border-bottom: 2px solid rgba(255,200,0,0.3); }
+  .logo { font-size: 28px; font-weight: 900; background: linear-gradient(135deg,#ffc800,#ff6b00); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 0 30px rgba(255,200,0,0.5); letter-spacing: 2px; }
+  .nav-links { display: flex; gap: 30px; }
+  .nav-links a { color: var(--tg-theme-text-color,#fff); text-decoration: none; font-weight: 600; transition: all 0.3s; position: relative; }
+  .nav-links a:hover { color: #ffc800; }
+  .nav-links a::after { content: ''; position: absolute; bottom: -5px; left: 0; width: 0; height: 2px; background: #ffc800; transition: width 0.3s; }
+  .nav-links a:hover::after { width: 100%; }
+  .hero { min-height: 90vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 60px 20px; }
+  .hero h1 { font-size: clamp(40px,7vw,90px); font-weight: 900; line-height: 1.1; margin-bottom: 20px; background: linear-gradient(135deg,#ffc800 0%,#ff6b00 50%,#8a2be2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: titleGlow 3s ease-in-out infinite; }
+  @keyframes titleGlow { 0%,100% { filter: drop-shadow(0 0 20px rgba(255,200,0,0.5)); } 50% { filter: drop-shadow(0 0 40px rgba(255,200,0,0.8)); } }
+  .hero .subtitle { font-size: clamp(18px,2.5vw,26px); color: var(--tg-theme-hint-color,#b8b8d4); margin-bottom: 40px; max-width: 750px; line-height: 1.5; }
+  .cta-btn { display: inline-block; padding: 18px 50px; background: linear-gradient(135deg,#ffc800,#ff6b00); color: #0a0e27; font-size: 20px; font-weight: 800; text-decoration: none; border-radius: 50px; text-transform: uppercase; letter-spacing: 2px; box-shadow: 0 10px 40px rgba(255,200,0,0.4); transition: all 0.3s; cursor: pointer; border: none; }
+  .cta-btn:hover { transform: translateY(-5px) scale(1.05); box-shadow: 0 15px 50px rgba(255,200,0,0.7); }
+  section { padding: 80px 20px; max-width: 1200px; margin: 0 auto; }
+  .section-title { text-align: center; font-size: clamp(32px,5vw,56px); font-weight: 900; margin-bottom: 60px; background: linear-gradient(135deg,var(--tg-theme-text-color,#fff),#ffc800); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .services-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(300px,1fr)); gap: 30px; }
+  .service-card { background: linear-gradient(135deg,rgba(255,200,0,0.05),rgba(138,43,226,0.05)); border: 2px solid rgba(255,200,0,0.2); border-radius: 20px; padding: 40px 30px; text-align: center; transition: all 0.4s; position: relative; overflow: hidden; backdrop-filter: blur(10px); }
+  .service-card:hover { transform: translateY(-10px); border-color: #ffc800; box-shadow: 0 20px 60px rgba(255,200,0,0.3); }
+  .service-icon { font-size: 70px; margin-bottom: 20px; display: inline-block; animation: float 3s ease-in-out infinite; }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  .service-card h3 { font-size: 28px; margin-bottom: 15px; color: #ffc800; }
+  .service-card p { color: var(--tg-theme-hint-color,#b8b8d4); margin-bottom: 20px; line-height: 1.6; }
+  .price { font-size: 36px; font-weight: 900; background: linear-gradient(135deg,#ffc800,#ff6b00); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 20px; }
+  .service-card ul { list-style: none; text-align: left; margin: 20px 0; }
+  .service-card ul li { padding: 8px 0; color: var(--tg-theme-text-color,#d0d0e8); position: relative; padding-left: 25px; }
+  .service-card ul li::before { content: '✓'; position: absolute; left: 0; color: #ffc800; font-weight: 900; }
+  .features { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 25px; }
+  .feature { text-align: center; padding: 30px 20px; background: rgba(255,255,255,0.03); border-radius: 15px; border: 1px solid rgba(255,200,0,0.15); transition: all 0.3s; }
+  .feature:hover { background: rgba(255,200,0,0.08); transform: scale(1.05); }
+  .feature-icon { font-size: 50px; margin-bottom: 15px; }
+  .feature h4 { font-size: 20px; margin-bottom: 10px; color: #ffc800; }
+  .feature p { color: var(--tg-theme-hint-color,#b8b8d4); font-size: 14px; }
+  .contacts { text-align: center; padding: 80px 20px; background: linear-gradient(135deg,rgba(138,43,226,0.1),rgba(255,200,0,0.05)); border-radius: 30px; margin: 60px auto; max-width: 1000px; border: 2px solid rgba(255,200,0,0.2); }
+  .tg-btn { display: inline-flex; align-items: center; gap: 15px; padding: 20px 50px; background: linear-gradient(135deg,#0088cc,#00aaff); color: #fff; text-decoration: none; font-size: 22px; font-weight: 800; border-radius: 50px; box-shadow: 0 10px 40px rgba(0,136,204,0.4); transition: all 0.3s; margin-top: 20px; cursor: pointer; border: none; }
+  .tg-btn:hover { transform: translateY(-5px) scale(1.05); box-shadow: 0 15px 50px rgba(0,136,204,0.7); }
+  .tg-btn svg { width: 30px; height: 30px; }
+  footer { text-align: center; padding: 30px; color: var(--tg-theme-hint-color,#6a6a8a); border-top: 1px solid rgba(255,200,0,0.1); }
+  @media (max-width: 768px) { header { padding: 15px 20px; } .nav-links { gap: 15px; font-size: 14px; } .logo { font-size: 22px; } section { padding: 50px 15px; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">⚡ AQMilan</div>
+  <nav class="nav-links">
+    <a href="#services">Услуги</a>
+    <a href="#why">Почему я</a>
+    <a href="#contacts">Контакты</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>БУСТЫ В BRAWL STARS</h1>
+  <p class="subtitle">Быстро, качественно и безопасно апну твой аккаунт в Силовой Лиге до Мастера или Леги, а также апну 3 прайм (3000 кубков) на любого бойца</p>
+  <button class="cta-btn" onclick="contactMe()">🚀 Написать в Telegram</button>
+</section>
+
+<section id="services">
+  <h2 class="section-title">🎮 Услуги и цены</h2>
+  <div class="services-grid">
+    <div class="service-card">
+      <div class="service-icon">🏆</div>
+      <h3>Буст до Мастера</h3>
+      <p>Прокачка в Силовой Лиге (Power League) до ранга Мастер</p>
+      <div class="price">2500₽</div>
+      <ul>
+        <li>Быстрое выполнение</li>
+        <li>Гарантия результата</li>
+        <li>Безопасность аккаунта</li>
+        <li>Опытный игрок</li>
+      </ul>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">👑</div>
+      <h3>Буст до Леги</h3>
+      <p>Прокачка в Силовой Лиге (Power League) до ранга Легенда</p>
+      <div class="price">1000₽</div>
+      <ul>
+        <li>Высокий ранг в Силовой Лиге</li>
+        <li>Легендарная рамка профиля</li>
+        <li>Статус на аккаунте</li>
+        <li>Быстрое выполнение</li>
+      </ul>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">💎</div>
+      <h3>3 Прайм на бойца</h3>
+      <p>Апну 3000 кубков на любого персонажа</p>
+      <div class="price">500₽</div>
+      <ul>
+        <li>3000 кубков на бойца</li>
+        <li>Гарантия результата</li>
+        <li>Любой персонаж на выбор</li>
+        <li>Быстрая работа</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="why">
+  <h2 class="section-title">✨ Почему выбирают меня</h2>
+  <div class="features">
+    <div class="feature"><div class="feature-icon">⚡</div><h4>Быстро</h4><p>Выполняю заказы в кратчайшие сроки</p></div>
+    <div class="feature"><div class="feature-icon">🔒</div><h4>Безопасно</h4><p>Твой аккаунт под надёжной защитой</p></div>
+    <div class="feature"><div class="feature-icon">💯</div><h4>Гарантия</h4><p>100% результат или возврат средств</p></div>
+    <div class="feature"><div class="feature-icon">💬</div><h4>На связи 24/7</h4><p>Всегда отвечу в Telegram</p></div>
+  </div>
+</section>
+
+<section id="contacts">
+  <div class="contacts">
+    <h2 class="section-title">📩 Связаться со мной</h2>
+    <p style="font-size: 20px; color: var(--tg-theme-hint-color,#b8b8d4); margin-bottom: 20px;">Готов прокачать твой аккаунт? Пиши прямо сейчас!</p>
+    <button class="tg-btn" onclick="contactMe()">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.18-.357.295-.6.295-.002 0-.003 0-.005 0l.213-3.054 5.56-5.022c.24-.213-.054-.334-.373-.121l-6.869 4.326-2.96-.924c-.64-.203-.658-.64.135-.954l11.566-4.458c.538-.196 1.006.128.832.941z"/></svg>
+      @AQMilan
+    </button>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 AQMilan — Бусты в Brawl Stars. Все права защищены.</p>
+</footer>
+
+<script>
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (tg) { tg.ready(); tg.expand(); }
+  function contactMe() {
+    if (tg) { tg.sendData(JSON.stringify({ action: 'contact' })); }
+    else { window.open('https://t.me/AQMilan', '_blank'); }
+  }
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', function(e){ e.preventDefault(); const t=document.querySelector(this.getAttribute('href')); if(t) t.scrollIntoView({behavior:'smooth'}); });
+  });
+  const obs = new IntersectionObserver(es => es.forEach(en => { if(en.isIntersecting){ en.target.style.opacity='1'; en.target.style.transform='translateY(0)'; } }), {threshold:0.1});
+  document.querySelectorAll('.service-card, .feature').forEach(el => { el.style.opacity='0'; el.style.transform='translateY(30px)'; el.style.transition='all 0.6s ease'; obs.observe(el); });
+</script>
+
+</body>
+</html>
+
